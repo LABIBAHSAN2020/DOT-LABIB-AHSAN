@@ -4,179 +4,252 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ডট গেম (Dots & Boxes)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
     }
     :root {
-      --bg-color: #090d16;
+      --bg-color: #070b14;
       --bg-image: none;
-      --card-bg: rgba(17, 24, 39, 0.9);
-      --card-border: rgba(148, 163, 184, 0.22);
+      --card-bg: rgba(15, 23, 42, 0.86);
+      --card-border: rgba(148, 163, 184, 0.18);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --surface-bg: rgba(11, 17, 32, 0.88);
-      --btn-bg: rgba(30, 41, 59, 0.92);
-      --btn-border: rgba(148, 163, 184, 0.3);
+      --input-bg: rgba(15, 23, 42, 0.65);
+      --btn-bg: rgba(30, 41, 59, 0.72);
+      --btn-border: rgba(148, 163, 184, 0.24);
+      --divider-color: rgba(148, 163, 184, 0.16);
     }
     body.day {
       --card-bg: rgba(255, 255, 255, 0.9);
-      --card-border: rgba(15, 23, 42, 0.16);
+      --card-border: rgba(15, 23, 42, 0.12);
       --text-main: #0f172a;
       --text-muted: #475569;
-      --surface-bg: rgba(248, 250, 252, 0.92);
-      --btn-bg: rgba(255, 255, 255, 0.94);
-      --btn-border: rgba(15, 23, 42, 0.22);
+      --input-bg: rgba(255, 255, 255, 0.82);
+      --btn-bg: rgba(255, 255, 255, 0.88);
+      --btn-border: rgba(15, 23, 42, 0.18);
+      --divider-color: rgba(15, 23, 42, 0.12);
     }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: 'Hind Siliguri', 'Segoe UI', Arial, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Segoe UI', Arial, sans-serif;
       background-color: var(--bg-color);
-      background-image: var(--bg-image);
-      background-size: cover;
-      background-position: center;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 88%, rgba(234, 179, 8, 0.11), transparent 45%),
+        var(--bg-image);
+      background-size: cover, cover, cover;
+      background-position: center, center, center;
       background-attachment: fixed;
       color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 16px;
+      padding: 20px 16px;
       user-select: none;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
     .wrap {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       margin: auto 0;
     }
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
+      padding: 4px 0;
     }
     .title {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
       margin: 0;
+      letter-spacing: -0.02em;
     }
     .sub {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
+      font-weight: 600;
     }
-    .purple { color: #a855f7; font-weight: 700; }
-    .yellow { color: #eab308; font-weight: 700; }
+    .purple { color: #c084fc; font-weight: 700; }
+    .yellow { color: #facc15; font-weight: 700; }
+    body.day .purple { color: #7e22ce; }
+    body.day .yellow { color: #a16207; }
 
     .btn {
       border: 1px solid var(--btn-border);
       background: var(--btn-bg);
       color: var(--text-main);
-      border-radius: 10px;
-      padding: 8px 12px;
+      border-radius: 11px;
+      padding: 8px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
-    .btn:hover { opacity: 0.92; }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(168, 85, 247, 0.5);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+    .btn.paused-state {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.22);
+      color: #fde047;
+    }
+    body.day .btn.paused-state {
+      color: #854d0e;
+    }
+
+    /* Direct full-page menu without outer card box */
+    .flat-menu {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      box-shadow: none;
+    }
 
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+
+    .section-block {
+      padding: 15px 0;
+      border-top: 1px solid var(--divider-color);
+    }
+    .section-block:first-child {
+      padding-top: 0;
+      border-top: 0;
     }
 
     label {
       display: block;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       color: var(--text-main);
+      letter-spacing: 0.01em;
     }
 
     input[type="text"],
     input[type="number"] {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
       border: 1px solid var(--btn-border);
-      background: var(--surface-bg);
+      background: var(--input-bg);
       color: var(--text-main);
       font-size: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      outline: none;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
     }
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      background: var(--surface-bg);
-      padding: 5px;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--btn-border);
       margin-bottom: 16px;
+      backdrop-filter: blur(8px);
     }
     .tab-btn {
       border: 0;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 6px;
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
     }
     .tab-btn.active {
-      background: #a855f7;
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(126, 34, 206, 0.4);
     }
 
-    .panel-box {
-      background: var(--surface-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
     .presets {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .preset-btn {
-      padding: 6px;
-      border-radius: 8px;
+      padding: 8px 6px;
+      border-radius: 10px;
       border: 1px solid var(--btn-border);
       background: var(--btn-bg);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      border-color: rgba(168, 85, 247, 0.55);
+      transform: translateY(-1px);
+    }
+    .preset-btn.active {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.25);
+      color: #e9d5ff;
+    }
+    body.day .preset-btn.active {
+      color: #581c87;
     }
 
     .slider-row {
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .slider-top {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      font-weight: 600;
     }
     input[type="range"] {
       width: 100%;
       accent-color: #a855f7;
       cursor: pointer;
+      height: 6px;
     }
 
     .bg-controls {
@@ -190,13 +263,13 @@
     .color-pick-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 12px;
       font-weight: 700;
     }
     input[type="color"] {
-      width: 38px;
-      height: 30px;
+      width: 36px;
+      height: 28px;
       border: 1px solid var(--btn-border);
       border-radius: 8px;
       background: transparent;
@@ -205,14 +278,20 @@
     }
     .file-label {
       display: inline-block;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 7px 11px;
+      border-radius: 9px;
       border: 1px solid var(--btn-border);
       background: var(--btn-bg);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .file-label:hover {
+      border-color: rgba(168, 85, 247, 0.5);
+      transform: translateY(-1px);
     }
 
     .timer-row {
@@ -222,9 +301,9 @@
       gap: 10px;
     }
     .timer-row input[type="number"] {
-      width: 90px;
+      width: 92px;
       margin-bottom: 0;
-      padding: 7px 10px;
+      padding: 8px 10px;
       text-align: center;
       font-weight: 800;
     }
@@ -232,20 +311,32 @@
     .primary-btn {
       width: 100%;
       border: 0;
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 13px;
+      padding: 13px 16px;
       font-size: 15px;
       font-weight: 800;
       color: #ffffff;
-      background: linear-gradient(90deg, #a855f7, #7c3aed);
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
       cursor: pointer;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.36);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 28px rgba(124, 58, 237, 0.45);
+    }
+    .primary-btn:active {
+      transform: translateY(0);
     }
     .primary-btn.ai-btn {
-      background: linear-gradient(90deg, #a855f7, #eab308);
+      background: linear-gradient(135deg, #a855f7, #eab308);
       color: #090d16;
+      box-shadow: 0 10px 24px rgba(234, 179, 8, 0.25);
     }
     .primary-btn.join-btn {
-      background: linear-gradient(90deg, #10b981, #0d9488);
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
     }
 
     .ai-row {
@@ -255,19 +346,24 @@
       margin-bottom: 14px;
     }
     .ai-lvl {
-      padding: 8px;
-      border-radius: 10px;
+      padding: 9px;
+      border-radius: 11px;
       border: 1px solid var(--btn-border);
-      background: var(--surface-bg);
+      background: var(--input-bg);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.15s ease;
     }
     .ai-lvl.active {
       border-color: #eab308;
-      background: rgba(234, 179, 8, 0.22);
-      color: #eab308;
+      background: rgba(234, 179, 8, 0.2);
+      color: #facc15;
+    }
+    body.day .ai-lvl.active {
+      color: #854d0e;
     }
 
     .err-msg {
@@ -291,86 +387,134 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
       margin-bottom: 10px;
       font-size: 12px;
     }
 
-    .scores {
+    .scores-grid {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .p-card {
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 2px solid transparent;
     }
-    .p-card.p1.active { border-color: #a855f7; }
-    .p-card.p2.active { border-color: #eab308; }
-    .p-card.p2 { text-align: right; }
     .p-score {
-      font-size: 26px;
+      font-size: 23px;
       font-weight: 800;
       line-height: 1.1;
       margin-top: 4px;
     }
-    .p1 .p-score { color: #a855f7; }
-    .p2 .p-score { color: #eab308; }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
 
     .turn-pill {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      background: rgba(168, 85, 247, 0.2);
+      background: rgba(168, 85, 247, 0.22);
       color: #e9d5ff;
       text-align: center;
+      border: 1px solid rgba(168, 85, 247, 0.35);
     }
     body.day .turn-pill { color: #6b21a8; }
 
     .clock-pill {
-      margin-top: 5px;
-      padding: 3px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      background: rgba(234, 179, 8, 0.22);
+      background: rgba(234, 179, 8, 0.2);
       color: #fef08a;
       text-align: center;
+      border: 1px solid rgba(234, 179, 8, 0.32);
     }
     body.day .clock-pill { color: #854d0e; }
     .clock-pill.danger {
       background: rgba(244, 63, 94, 0.26);
       color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
     }
 
     canvas {
       width: 100%;
       height: auto;
       display: block;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
     }
 
     .footer-btns {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
+      flex-wrap: wrap;
     }
 
-    .result-box {
-      margin-top: 10px;
+    /* Congratulation Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      flex-direction: column;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .congrats-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card-bg);
+      border: 2px solid rgba(168, 85, 247, 0.85);
+      border-radius: 22px;
+      padding: 24px 20px;
       text-align: center;
-      font-size: 15px;
-      font-weight: 800;
-      min-height: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+    }
+    .congrats-title-line {
+      font-size: 22px;
+      font-weight: 900;
       color: #eab308;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .modal-score-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .modal-made-by {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #f8fafc;
+      text-align: center;
     }
 
     .made-by {
@@ -379,7 +523,7 @@
       padding: 14px 8px 4px;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
       color: var(--text-muted);
     }
 
@@ -391,13 +535,15 @@
       background: #1e293b;
       color: #ffffff;
       border: 1px solid #475569;
-      padding: 8px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      z-index: 70;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
     .toast.show { opacity: 1; }
   </style>
@@ -415,39 +561,45 @@
       </div>
     </div>
 
-    <!-- LOBBY -->
-    <div id="lobbyView" class="card">
-      <label for="nameInput">আপনার নাম</label>
-      <input id="nameInput" type="text" maxlength="16" placeholder="যেমন: লাবিব" />
-
-      <div class="tabs">
-        <button id="tCreate" type="button" class="tab-btn active" onclick="setTab('create')">➕ রুম তৈরি</button>
-        <button id="tJoin" type="button" class="tab-btn" onclick="setTab('join')">🔗 রুম যোগদান</button>
-        <button id="tAi" type="button" class="tab-btn" onclick="setTab('ai')">🤖 কম্পিউটার</button>
+    <!-- MAIN MENU (DIRECT ON PAGE, NO BOX) -->
+    <div id="menuView" class="flat-menu">
+      <div class="section-block">
+        <label for="nameInput">আপনার নাম</label>
+        <input id="nameInput" type="text" maxlength="16" placeholder="যেমন: লাবিব" style="margin-bottom:0;" />
       </div>
 
-      <!-- Custom Background Color & Image -->
-      <div class="panel-box">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">পেইজের ব্যাকগ্রাউন্ড (কালার বা ছবি)</div>
+      <div class="section-block">
+        <div class="tabs">
+          <button id="tCreate" type="button" class="tab-btn active" onclick="setTab('create')">➕ রুম তৈরি</button>
+          <button id="tJoin" type="button" class="tab-btn" onclick="setTab('join')">🔗 রুম যোগদান</button>
+          <button id="tMulti" type="button" class="tab-btn" onclick="setTab('multi')">👥 লোকাল প্লেয়ার</button>
+          <button id="tAi" type="button" class="tab-btn" onclick="setTab('ai')">🤖 কম্পিউটার</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px;">পেইজ কালার / ব্যাকগ্রাউন্ড</div>
         <div class="bg-controls">
           <div class="color-pick-wrap">
-            <span>কালার:</span>
-            <input id="bgColorPicker" type="color" value="#090d16" oninput="applyCustomColor(this.value)" />
+            <span>BG:</span>
+            <input id="bgColorPicker" type="color" value="#070b14" oninput="applyCustomColor(this.value)" />
           </div>
-          <label class="file-label" for="bgImageInput">🖼️ ছবি যুক্ত করুন</label>
+          <div class="color-pick-wrap">
+            <span>বাটন/বক্স কালার:</span>
+            <input id="pageColorPicker" type="color" value="#0f172a" oninput="applyOptionPageColor(this.value)" />
+          </div>
+          <label class="file-label" for="bgImageInput">🖼️ ছবি</label>
           <input id="bgImageInput" type="file" accept="image/*" style="display:none;" onchange="applyCustomImage(event)" />
           <button type="button" class="preset-btn" onclick="resetBackground()">রিসেট</button>
         </div>
       </div>
 
-      <div id="gridPanel" class="panel-box">
+      <div id="gridPanel" class="section-block">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <span style="font-size:12px;font-weight:700;">বোর্ডের সাইজ</span>
-          <span id="gridSummary" style="font-size:12px;font-weight:800;color:#a855f7;">৪ × ৪ বক্স</span>
+          <span id="gridSummary" style="font-size:12px;font-weight:800;color:#c084fc;">৪ × ৪ বক্স</span>
         </div>
         <div class="presets">
           <button type="button" class="preset-btn" onclick="setGrid(3,3)">৩×৩</button>
-          <button type="button" class="preset-btn" onclick="setGrid(4,4)">৪×৪</button>
+          <button type="button" class="preset-btn active" onclick="setGrid(4,4)">৪×৪</button>
           <button type="button" class="preset-btn" onclick="setGrid(5,5)">৫×৫</button>
           <button type="button" class="preset-btn" onclick="setGrid(7,7)">৭×৭</button>
         </div>
@@ -461,36 +613,49 @@
         </div>
       </div>
 
-      <div id="timerPanel" class="panel-box timer-row">
+      <div id="timerPanel" class="section-block timer-row">
         <div>
           <div style="font-size:12px;font-weight:800;">প্রতি চালের টাইমার (সেকেন্ড)</div>
-          <div style="font-size:11px;color:var(--text-muted);">সময় শেষ হলে চাল অন্যজনের কাছে শিফট হবে</div>
+          <div style="font-size:11px;color:var(--text-muted);">সময় শেষ হলে অটোমেটিক চাল দেওয়া হবে</div>
         </div>
         <input id="timerInput" type="number" min="3" max="300" value="15" />
       </div>
 
-      <div id="pCreate">
-        <button type="button" class="primary-btn" onclick="createRoom()">নতুন রুম তৈরি করুন</button>
-        <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">৫-সংখ্যার কোড তৈরি করে বন্ধুর সাথে শেয়ার করুন।</div>
-      </div>
-
-      <div id="pJoin" style="display:none;">
-        <label for="codeInput">৫-সংখ্যার রুম কোড</label>
-        <input id="codeInput" type="text" maxlength="5" inputmode="numeric" placeholder="যেমন: 48291" style="text-align:center;font-size:18px;font-weight:800;letter-spacing:6px;" />
-        <button type="button" class="primary-btn join-btn" onclick="joinRoom()">রুমে যোগ দিন</button>
-      </div>
-
-      <div id="pAi" style="display:none;">
-        <label>কম্পিউটারের লেভেল</label>
-        <div class="ai-row">
-          <button id="lvlEasy" type="button" class="ai-lvl" onclick="setAi('easy')">সহজ</button>
-          <button id="lvlMedium" type="button" class="ai-lvl" onclick="setAi('medium')">মাঝারি</button>
-          <button id="lvlHard" type="button" class="ai-lvl active" onclick="setAi('hard')">অনেক কঠিন</button>
+      <div class="section-block" style="padding-bottom:0;">
+        <div id="pCreate">
+          <button type="button" class="primary-btn" onclick="createRoom()">নতুন রুম তৈরি করুন</button>
+          <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">৫-সংখ্যার কোড তৈরি করে বন্ধুর সাথে শেয়ার করুন। ২য় প্লেয়ার এলে টাইমার শুরু হবে।</div>
         </div>
-        <button type="button" class="primary-btn ai-btn" onclick="startAi()">কম্পিউটারের সাথে খেলা শুরু করুন</button>
-      </div>
 
-      <div id="errBox" class="err-msg"></div>
+        <div id="pJoin" style="display:none;">
+          <label for="codeInput">৫-সংখ্যার রুম কোড</label>
+          <input id="codeInput" type="text" maxlength="5" inputmode="numeric" placeholder="যেমন: 48291" style="text-align:center;font-size:18px;font-weight:800;letter-spacing:6px;" />
+          <button type="button" class="primary-btn join-btn" onclick="joinRoom()">রুমে যোগ দিন</button>
+        </div>
+
+        <div id="pMulti" style="display:none;">
+          <label>একই ডিভাইসে কয়জন খেলবেন?</label>
+          <div class="presets" style="grid-template-columns:repeat(3,1fr);">
+            <button id="cnt2" type="button" class="preset-btn active" onclick="setPlayerCount(2)">২ জন</button>
+            <button id="cnt3" type="button" class="preset-btn" onclick="setPlayerCount(3)">৩ জন</button>
+            <button id="cnt4" type="button" class="preset-btn" onclick="setPlayerCount(4)">৪ জন</button>
+          </div>
+          <div id="multiNamesBox" style="margin-top:8px;"></div>
+          <button type="button" class="primary-btn" style="margin-top:6px;" onclick="startLocalMulti()">একসাথে খেলা শুরু করুন</button>
+        </div>
+
+        <div id="pAi" style="display:none;">
+          <label>কম্পিউটারের লেভেল</label>
+          <div class="ai-row">
+            <button id="lvlEasy" type="button" class="ai-lvl" onclick="setAi('easy')">সহজ</button>
+            <button id="lvlMedium" type="button" class="ai-lvl" onclick="setAi('medium')">মাঝারি</button>
+            <button id="lvlHard" type="button" class="ai-lvl active" onclick="setAi('hard')">অনেক কঠিন</button>
+          </div>
+          <button type="button" class="primary-btn ai-btn" onclick="startAi()">কম্পিউটারের সাথে খেলা শুরু করুন</button>
+        </div>
+
+        <div id="errBox" class="err-msg"></div>
+      </div>
     </div>
 
     <!-- GAME -->
@@ -500,36 +665,41 @@
           রুম কোড: <strong id="roomCodeText" style="color:#eab308;letter-spacing:2px;">-----</strong>
           <button type="button" class="btn" style="padding:4px 8px;font-size:11px;margin-left:6px;" onclick="copyCode()">কপি</button>
         </div>
-        <div id="roomStatusText" style="color:var(--text-muted);">অপেক্ষা করা হচ্ছে...</div>
+        <div id="roomStatusText" style="color:var(--text-muted);">২য় প্লেয়ারের অপেক্ষায়...</div>
       </div>
 
-      <div class="scores">
-        <div id="p1Box" class="card p-card p1 active">
-          <div id="p1Title" style="font-size:12px;font-weight:700;">আপনি</div>
-          <div id="p1Score" class="p-score">0</div>
-        </div>
-        <div>
-          <div id="turnBadge" class="turn-pill">আপনার চাল</div>
-          <div id="clockBadge" class="clock-pill">⏱️ 15s</div>
-          <div id="dimInfo" style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:3px;">৪ × ৪ বক্স</div>
-        </div>
-        <div id="p2Box" class="card p-card p2">
-          <div id="p2Title" style="font-size:12px;font-weight:700;">কম্পিউটার</div>
-          <div id="p2Score" class="p-score">0</div>
-        </div>
+      <div id="scoresGrid" class="scores-grid"></div>
+
+      <div class="status-strip">
+        <div id="turnBadge" class="turn-pill">আপনার চাল</div>
+        <div id="clockBadge" class="clock-pill">⏱️ 15s</div>
+        <div id="dimInfo" style="font-size:11px;color:var(--text-muted);">৪ × ৪ বক্স</div>
       </div>
 
       <div class="card" style="padding:12px;">
         <canvas id="board" width="460" height="460"></canvas>
       </div>
 
-      <div id="resultText" class="result-box"></div>
-
       <div class="footer-btns">
-        <button type="button" class="btn" onclick="backLobby()">← লবি</button>
+        <button type="button" class="btn" onclick="backMenu()">← মেনু</button>
+        <button id="pauseBtn" type="button" class="btn" onclick="togglePause()">⏸️ Pause</button>
         <button type="button" class="btn" onclick="restartMatch()">🔄 আবার খেলুন</button>
       </div>
     </div>
+  </div>
+
+  <!-- CONGRATULATION MODAL -->
+  <div id="congratsModal" class="modal-backdrop">
+    <div class="congrats-card">
+      <div style="font-size:42px;line-height:1;margin-bottom:8px;">🏆</div>
+      <h2 id="winnerAnnouncement" class="congrats-title-line">অভিনন্দন প্লেয়ার জিতেছেন</h2>
+      <div id="modalScoreSummary" class="modal-score-summary"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" style="flex:1;" onclick="backMenu()">মেনু</button>
+        <button type="button" class="primary-btn" style="flex:1;padding:10px;font-size:13px;" onclick="restartMatch()">আবার খেলুন</button>
+      </div>
+    </div>
+    <div class="modal-made-by">MADE BY LABIB</div>
   </div>
 
   <footer class="made-by">MADE BY LABIB</footer>
@@ -560,15 +730,19 @@
   </script>
 
   <script>
-    const PURPLE = '#a855f7';
-    const PURPLE_FILL = 'rgba(168, 85, 247, 0.28)';
-    const YELLOW = '#eab308';
-    const YELLOW_FILL = 'rgba(234, 179, 8, 0.28)';
+    const PLAYER_PALETTE = [
+      { stroke: '#a855f7', fill: 'rgba(168, 85, 247, 0.28)', darkText: '#581c87', lightText: '#f3e8ff' },
+      { stroke: '#eab308', fill: 'rgba(234, 179, 8, 0.28)', darkText: '#713f12', lightText: '#fef9c3' },
+      { stroke: '#06b6d4', fill: 'rgba(6, 182, 212, 0.28)', darkText: '#155e75', lightText: '#cffafe' },
+      { stroke: '#f43f5e', fill: 'rgba(244, 63, 94, 0.28)', darkText: '#9f1239', lightText: '#ffe4e6' }
+    ];
 
     let isDay = false;
     let soundOn = true;
     let aiLevel = 'hard';
-    let mode = null; // 'ai' | 'online'
+    let mode = null; // 'ai' | 'online' | 'local'
+    let localPlayerCount = 2;
+    let players = [];
     let myRole = 1;
     let roomId = null;
     let unsub = null;
@@ -581,10 +755,9 @@
     let vEdges = {};
     let boxes = {};
     let turn = 1;
-    let scores = { 1: 0, 2: 0 };
-    let p1Name = 'আপনি';
-    let p2Name = 'কম্পিউটার';
     let gameEnded = false;
+    let isPaused = false;
+    let waitingForSecondPlayer = false;
     let metrics = { pad: 34, cell: 56 };
 
     let customTurnSeconds = 15;
@@ -619,6 +792,21 @@
       document.documentElement.style.setProperty('--bg-color', hex);
     }
 
+    function hexToRgba(hex, alpha = 0.88) {
+      const clean = hex.replace('#', '');
+      if (clean.length !== 6) return `rgba(15, 23, 42, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyOptionPageColor(hex) {
+      document.documentElement.style.setProperty('--card-bg', hexToRgba(hex, 0.9));
+      document.documentElement.style.setProperty('--input-bg', hexToRgba(hex, 0.72));
+      document.documentElement.style.setProperty('--btn-bg', hexToRgba(hex, 0.78));
+    }
+
     function applyCustomImage(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -632,18 +820,27 @@
 
     function resetBackground() {
       document.documentElement.style.setProperty('--bg-image', 'none');
-      document.documentElement.style.setProperty('--bg-color', isDay ? '#e2e8f0' : '#090d16');
-      document.getElementById('bgColorPicker').value = isDay ? '#e2e8f0' : '#090d16';
+      const nextBg = isDay ? '#e2e8f0' : '#070b14';
+      const nextCard = isDay ? '#ffffff' : '#0f172a';
+      document.documentElement.style.setProperty('--bg-color', nextBg);
+      document.documentElement.style.setProperty('--card-bg', hexToRgba(nextCard, 0.88));
+      document.documentElement.style.removeProperty('--input-bg');
+      document.documentElement.style.removeProperty('--btn-bg');
+      document.getElementById('bgColorPicker').value = nextBg;
+      document.getElementById('pageColorPicker').value = nextCard;
       document.getElementById('bgImageInput').value = '';
-      showToast('ব্যাকগ্রাউন্ড রিসেট হয়েছে!');
+      showToast('কালার ও ব্যাকগ্রাউন্ড রিসেট হয়েছে!');
     }
 
     function toggleTheme() {
       isDay = !isDay;
       document.body.classList.toggle('day', isDay);
       document.getElementById('themeBtn').textContent = isDay ? '🌙 Night' : '☀️ Day';
+      document.documentElement.style.removeProperty('--card-bg');
+      document.documentElement.style.removeProperty('--input-bg');
+      document.documentElement.style.removeProperty('--btn-bg');
       if (getComputedStyle(document.documentElement).getPropertyValue('--bg-image').trim() === 'none') {
-        const nextBg = isDay ? '#e2e8f0' : '#090d16';
+        const nextBg = isDay ? '#e2e8f0' : '#070b14';
         document.documentElement.style.setProperty('--bg-color', nextBg);
         document.getElementById('bgColorPicker').value = nextBg;
       }
@@ -673,13 +870,33 @@
       } catch (e) {}
     }
 
+    function renderMultiNameInputs() {
+      const container = document.getElementById('multiNamesBox');
+      const mainName = document.getElementById('nameInput').value.trim();
+      let html = '';
+      for (let i = 1; i <= localPlayerCount; i++) {
+        const defaultVal = i === 1 && mainName ? mainName : `প্লেয়ার ${i}`;
+        html += `<input id="localPName${i}" type="text" maxlength="16" placeholder="প্লেয়ার ${i}-এর নাম" value="${defaultVal}" />`;
+      }
+      container.innerHTML = html;
+    }
+
+    function setPlayerCount(cnt) {
+      localPlayerCount = cnt;
+      [2, 3, 4].forEach(n => {
+        document.getElementById('cnt' + n).classList.toggle('active', n === cnt);
+      });
+      renderMultiNameInputs();
+    }
+
     function setTab(tab) {
       showErr('');
-      ['create', 'join', 'ai'].forEach(k => {
+      ['create', 'join', 'multi', 'ai'].forEach(k => {
         document.getElementById('t' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
         document.getElementById('p' + k[0].toUpperCase() + k.slice(1)).style.display = k === tab ? 'block' : 'none';
       });
       document.getElementById('gridPanel').style.display = tab === 'join' ? 'none' : 'block';
+      if (tab === 'multi') renderMultiNameInputs();
     }
 
     function syncSliders() {
@@ -688,6 +905,12 @@
       document.getElementById('rVal').textContent = rows;
       document.getElementById('cVal').textContent = cols;
       document.getElementById('gridSummary').textContent = `${rows} × ${cols} বক্স`;
+      document.querySelectorAll('#gridPanel .preset-btn').forEach(btn => {
+        const match = btn.textContent.trim().match(/^(\d+)×(\d+)$/);
+        if (match) {
+          btn.classList.toggle('active', parseInt(match[1], 10) === rows && parseInt(match[2], 10) === cols);
+        }
+      });
     }
 
     function setGrid(r, c) {
@@ -721,14 +944,40 @@
       countdownInterval = null;
     }
 
-    function resetTurnClock() {
+    function syncPauseButton() {
+      const btn = document.getElementById('pauseBtn');
+      if (!btn) return;
+      btn.textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
+      btn.classList.toggle('paused-state', isPaused);
+    }
+
+    function togglePause() {
+      if (gameEnded || waitingForSecondPlayer) return;
+      isPaused = !isPaused;
+      syncPauseButton();
+
+      if (isPaused) {
+        clearInterval(countdownInterval);
+        clearTimeout(aiTimer);
+        aiTimer = null;
+        showToast('খেলা Pause করা হয়েছে');
+      } else {
+        showToast('খেলা আবার শুরু হয়েছে');
+        startCountdownOnly();
+        if (mode === 'ai' && turn === 2) {
+          aiTimer = setTimeout(aiMove, 1000);
+        }
+      }
+      updateHeader();
+    }
+
+    function startCountdownOnly() {
       clearInterval(countdownInterval);
-      timeLeft = customTurnSeconds;
       updateClockUI();
-      if (gameEnded) return;
+      if (gameEnded || isPaused || waitingForSecondPlayer) return;
 
       countdownInterval = setInterval(() => {
-        if (gameEnded) {
+        if (gameEnded || isPaused || waitingForSecondPlayer) {
           clearInterval(countdownInterval);
           return;
         }
@@ -737,73 +986,92 @@
 
         if (timeLeft <= 0) {
           clearInterval(countdownInterval);
-          shiftTurnOnTimeout();
+          autoMoveOnTimeout();
         }
       }, 1000);
+    }
+
+    function resetTurnClock() {
+      timeLeft = customTurnSeconds;
+      startCountdownOnly();
     }
 
     function updateClockUI() {
       const el = document.getElementById('clockBadge');
       if (!el) return;
+      if (waitingForSecondPlayer) {
+        el.textContent = `⏱️ অপেক্ষমান`;
+        el.classList.remove('danger');
+        return;
+      }
       el.textContent = `⏱️ ${Math.max(0, timeLeft)}s`;
-      el.classList.toggle('danger', timeLeft <= 3 && !gameEnded);
+      el.classList.toggle('danger', timeLeft <= 3 && !gameEnded && !isPaused);
     }
 
-    async function shiftTurnOnTimeout() {
-      if (gameEnded) return;
-      clearTimeout(aiTimer);
-      beep(340, 0.14);
-      turn = turn === 1 ? 2 : 1;
-      showToast('সময় শেষ! চাল শিফট হয়েছে।');
+    async function autoMoveOnTimeout() {
+      if (gameEnded || isPaused || waitingForSecondPlayer) return;
+      const moves = getAllAvailableMoves();
+      if (!moves.length) return;
 
-      if (mode === 'online' && roomId && window.fb) {
-        try {
-          const ref = window.fb.doc(window.fb.db, 'dot_rooms', roomId);
-          await window.fb.updateDoc(ref, { turn });
-        } catch (e) {}
-      }
+      const shouldAuto =
+        (mode === 'ai' && turn === 1) ||
+        (mode === 'online' && turn === myRole) ||
+        (mode === 'local');
 
-      updateHeader();
-      drawBoard();
-      resetTurnClock();
-
-      if (mode === 'ai' && !gameEnded && turn === 2) {
-        aiTimer = setTimeout(aiMove, 1000);
+      if (shouldAuto) {
+        const pick = moves[Math.floor(Math.random() * moves.length)];
+        showToast('সময় শেষ! অটোমেটিক চাল দেওয়া হয়েছে।');
+        await doMove(pick.type, pick.r, pick.c, turn);
+      } else {
+        resetTurnClock();
       }
     }
 
-    function resetState(r, c) {
+    function resetState(r, c, playerList, waitP2 = false) {
       stopTimers();
       rows = r;
       cols = c;
+      players = playerList.map(p => ({ ...p, score: 0 }));
       hEdges = {};
       vEdges = {};
       boxes = {};
       turn = 1;
-      scores = { 1: 0, 2: 0 };
       lastEdge = null;
       gameEnded = false;
+      isPaused = false;
+      waitingForSecondPlayer = waitP2;
+      syncPauseButton();
       customTurnSeconds = getCustomTimerValue();
-      document.getElementById('resultText').textContent = '';
+      timeLeft = customTurnSeconds;
+      document.getElementById('congratsModal').classList.remove('show');
     }
 
     function openGameView() {
-      document.getElementById('lobbyView').style.display = 'none';
+      document.getElementById('menuView').style.display = 'none';
       document.getElementById('gameView').style.display = 'block';
       document.getElementById('roomBar').style.display = mode === 'online' ? 'flex' : 'none';
       updateHeader();
       drawBoard();
-      resetTurnClock();
+      if (!waitingForSecondPlayer) {
+        resetTurnClock();
+      } else {
+        clearInterval(countdownInterval);
+        updateClockUI();
+      }
     }
 
-    function backLobby() {
+    function backMenu() {
       stopTimers();
       if (animFrameId) cancelAnimationFrame(animFrameId);
       if (unsub) { unsub(); unsub = null; }
       mode = null;
       roomId = null;
+      isPaused = false;
+      waitingForSecondPlayer = false;
+      syncPauseButton();
+      document.getElementById('congratsModal').classList.remove('show');
       document.getElementById('gameView').style.display = 'none';
-      document.getElementById('lobbyView').style.display = 'block';
+      document.getElementById('menuView').style.display = 'block';
     }
 
     function startAi() {
@@ -811,31 +1079,52 @@
       mode = 'ai';
       myRole = 1;
       roomId = null;
-      p1Name = getName('আপনি');
-      p2Name = aiLevel === 'hard' ? 'কম্পিউটার (কঠিন)' : aiLevel === 'medium' ? 'কম্পিউটার (মাঝারি)' : 'কম্পিউটার (সহজ)';
-      resetState(rows, cols);
+      const p1 = getName('আপনি');
+      const p2 = aiLevel === 'hard' ? 'কম্পিউটার (অনেক কঠিন)' : aiLevel === 'medium' ? 'কম্পিউটার (মাঝারি)' : 'কম্পিউটার (সহজ)';
+      resetState(rows, cols, [
+        { id: 1, name: p1 },
+        { id: 2, name: p2 }
+      ], false);
+      openGameView();
+    }
+
+    function startLocalMulti() {
+      showErr('');
+      mode = 'local';
+      myRole = 1;
+      roomId = null;
+      const list = [];
+      for (let i = 1; i <= localPlayerCount; i++) {
+        const inp = document.getElementById('localPName' + i);
+        const nm = inp && inp.value.trim() ? inp.value.trim() : `প্লেয়ার ${i}`;
+        list.push({ id: i, name: nm });
+      }
+      resetState(rows, cols, list, false);
       openGameView();
     }
 
     async function createRoom() {
       showErr('');
       if (!window.fb) {
-        showErr('অনলাইন ডাটাবেজ সংযোগ নেই। কম্পিউটার মোডে খেলতে পারেন।');
+        showErr('অনলাইন ডাটাবেজ সংযোগ নেই। লোকাল প্লেয়ার বা কম্পিউটার মোডে খেলতে পারেন।');
         return;
       }
       const code = String(Math.floor(10000 + Math.random() * 90000));
       mode = 'online';
       myRole = 1;
       roomId = code;
-      p1Name = getName('প্লেয়ার ১');
-      p2Name = 'প্লেয়ার ২';
-      resetState(rows, cols);
+      const p1 = getName('প্লেয়ার ১');
+      resetState(rows, cols, [
+        { id: 1, name: p1 },
+        { id: 2, name: 'প্লেয়ার ২' }
+      ], true);
 
       try {
         const ref = window.fb.doc(window.fb.db, 'dot_rooms', code);
         await window.fb.setDoc(ref, {
-          rows, cols, hEdges, vEdges, boxes, turn, scores,
-          p1Name, p2Name: '', status: 'waiting', turnSeconds: customTurnSeconds
+          rows, cols, hEdges, vEdges, boxes, turn,
+          scores: { 1: 0, 2: 0 },
+          p1Name: p1, p2Name: '', status: 'waiting', turnSeconds: customTurnSeconds
         });
         document.getElementById('roomCodeText').textContent = code;
         listenRoom(code);
@@ -848,7 +1137,7 @@
     async function joinRoom() {
       showErr('');
       if (!window.fb) {
-        showErr('অনলাইন ডাটাবেজ সংযোগ নেই। কম্পিউটার মোডে খেলতে পারেন।');
+        showErr('অনলাইন ডাটাবেজ সংযোগ নেই। লোকাল প্লেয়ার বা কম্পিউটার মোডে খেলতে পারেন।');
         return;
       }
       const code = document.getElementById('codeInput').value.trim();
@@ -870,6 +1159,10 @@
         myRole = 2;
         roomId = code;
         customTurnSeconds = d.turnSeconds || getCustomTimerValue();
+        resetState(d.rows || 4, d.cols || 4, [
+          { id: 1, name: d.p1Name || 'প্লেয়ার ১' },
+          { id: 2, name: joinName }
+        ], false);
         document.getElementById('roomCodeText').textContent = code;
         listenRoom(code);
         openGameView();
@@ -885,39 +1178,75 @@
         if (!snap.exists()) return;
         const d = snap.data();
         const prevTurn = turn;
+        const wasWaiting = waitingForSecondPlayer;
+
         rows = d.rows || 4;
         cols = d.cols || 4;
         hEdges = d.hEdges || {};
         vEdges = d.vEdges || {};
         boxes = d.boxes || {};
         turn = d.turn || 1;
-        scores = d.scores || { 1: 0, 2: 0 };
-        p1Name = d.p1Name || 'প্লেয়ার ১';
-        p2Name = d.p2Name || 'প্লেয়ার ২';
+        const sc = d.scores || { 1: 0, 2: 0 };
+        players = [
+          { id: 1, name: d.p1Name || 'প্লেয়ার ১', score: sc[1] || 0 },
+          { id: 2, name: d.p2Name || 'প্লেয়ার ২', score: sc[2] || 0 }
+        ];
         if (d.turnSeconds) customTurnSeconds = d.turnSeconds;
         gameEnded = d.status === 'finished';
-        document.getElementById('roomStatusText').textContent = d.status === 'waiting' ? 'অপেক্ষা করা হচ্ছে...' : 'যুক্ত হয়েছে';
+        waitingForSecondPlayer = d.status === 'waiting' || !d.p2Name;
+
+        document.getElementById('roomStatusText').textContent = waitingForSecondPlayer
+          ? '২য় প্লেয়ারের অপেক্ষায়...'
+          : '২য় প্লেয়ার যুক্ত হয়েছে';
+
         updateHeader();
         drawBoard();
-        if (prevTurn !== turn && !gameEnded) resetTurnClock();
+
+        if (gameEnded) {
+          clearInterval(countdownInterval);
+          showCongratulationModal();
+        } else if (waitingForSecondPlayer) {
+          clearInterval(countdownInterval);
+          updateClockUI();
+        } else if (wasWaiting && !waitingForSecondPlayer) {
+          showToast('২য় প্লেয়ার যুক্ত হয়েছে! টাইমার শুরু হলো।');
+          resetTurnClock();
+        } else if (prevTurn !== turn && !isPaused) {
+          resetTurnClock();
+        }
       });
     }
 
     function restartMatch() {
-      resetState(rows, cols);
+      const currentNames = players.map(p => ({ id: p.id, name: p.name }));
+      const stillWaiting = mode === 'online' && waitingForSecondPlayer;
+      resetState(rows, cols, currentNames, stillWaiting);
       if (mode === 'online' && roomId && window.fb) {
         const ref = window.fb.doc(window.fb.db, 'dot_rooms', roomId);
-        window.fb.updateDoc(ref, { hEdges, vEdges, boxes, turn, scores, status: 'playing' }).catch(() => {});
+        window.fb.updateDoc(ref, {
+          hEdges, vEdges, boxes, turn,
+          scores: { 1: 0, 2: 0 },
+          status: stillWaiting ? 'waiting' : 'playing'
+        }).catch(() => {});
       }
       updateHeader();
       drawBoard();
-      resetTurnClock();
+      if (!stillWaiting) resetTurnClock();
+      else updateClockUI();
     }
 
     function copyCode() {
       if (!roomId) return;
       navigator.clipboard?.writeText(roomId);
       showToast('রুম কোড কপি হয়েছে!');
+    }
+
+    function getPlayerById(id) {
+      return players.find(p => p.id === id) || players[0];
+    }
+
+    function getPlayerPalette(id) {
+      return PLAYER_PALETTE[(id - 1) % PLAYER_PALETTE.length];
     }
 
     function boxSides(br, bc, hMap = hEdges, vMap = vEdges) {
@@ -930,14 +1259,15 @@
       return n;
     }
 
-    function claimBoxes(type, r, c, player) {
+    function claimBoxes(type, r, c, playerId) {
       let got = 0;
+      const pObj = getPlayerById(playerId);
       const check = (br, bc) => {
         if (br < 0 || br >= rows || bc < 0 || bc >= cols) return;
         const k = `${br},${bc}`;
         if (!boxes[k] && boxSides(br, bc) === 4) {
-          boxes[k] = player;
-          scores[player]++;
+          boxes[k] = playerId;
+          if (pObj) pObj.score++;
           got++;
         }
       };
@@ -963,40 +1293,60 @@
       animFrameId = requestAnimationFrame(step);
     }
 
-    async function doMove(type, r, c, player) {
-      if (gameEnded) return;
+    function showCongratulationModal() {
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      const titleEl = document.getElementById('winnerAnnouncement');
+      const summaryEl = document.getElementById('modalScoreSummary');
+
+      if (!sorted.length) return;
+      const topScore = sorted[0].score;
+      const tied = sorted.filter(p => p.score === topScore);
+
+      if (tied.length > 1) {
+        titleEl.textContent = `অভিনন্দন ${tied.map(p => p.name).join(' ও ')} যৌথভাবে জিতেছেন`;
+      } else {
+        titleEl.textContent = `অভিনন্দন ${sorted[0].name} জিতেছেন`;
+      }
+
+      summaryEl.innerHTML = sorted.map(p => `${p.name}: <strong>${p.score}</strong> বক্স`).join(' • ');
+      document.getElementById('congratsModal').classList.add('show');
+    }
+
+    async function doMove(type, r, c, playerId) {
+      if (gameEnded || isPaused || waitingForSecondPlayer) return;
       const k = `${r},${c}`;
       if (type === 'h' && hEdges[k]) return;
       if (type === 'v' && vEdges[k]) return;
 
-      if (type === 'h') hEdges[k] = player;
-      else vEdges[k] = player;
+      if (type === 'h') hEdges[k] = playerId;
+      else vEdges[k] = playerId;
 
       triggerLineStepAnim(type, r, c);
 
-      const got = claimBoxes(type, r, c, player);
+      const got = claimBoxes(type, r, c, playerId);
       beep(got > 0 ? 780 : 500, got > 0 ? 0.12 : 0.07);
 
       if (Object.keys(boxes).length === rows * cols) {
         gameEnded = true;
         clearInterval(countdownInterval);
         updateClockUI();
-        const res = document.getElementById('resultText');
-        if (scores[1] > scores[2]) res.textContent = `${p1Name} জিতেছেন! (${scores[1]} - ${scores[2]})`;
-        else if (scores[2] > scores[1]) res.textContent = `${p2Name} জিতেছেন! (${scores[2]} - ${scores[1]})`;
-        else res.textContent = `ম্যাচ ড্র! (${scores[1]} - ${scores[2]})`;
-      } else if (got === 0) {
-        turn = player === 1 ? 2 : 1;
+        showCongratulationModal();
+      } else if (got > 0) {
         resetTurnClock();
       } else {
+        const idx = players.findIndex(p => p.id === playerId);
+        const nextIdx = (idx + 1) % players.length;
+        turn = players[nextIdx].id;
         resetTurnClock();
       }
 
       if (mode === 'online' && roomId && window.fb) {
         try {
           const ref = window.fb.doc(window.fb.db, 'dot_rooms', roomId);
+          const scObj = {};
+          players.forEach(p => { scObj[p.id] = p.score; });
           await window.fb.updateDoc(ref, {
-            hEdges, vEdges, boxes, turn, scores,
+            hEdges, vEdges, boxes, turn, scores: scObj,
             status: gameEnded ? 'finished' : 'playing'
           });
         } catch (e) {}
@@ -1005,31 +1355,31 @@
       updateHeader();
       drawBoard();
 
-      if (mode === 'ai' && !gameEnded && turn === 2) {
+      if (mode === 'ai' && !gameEnded && !isPaused && turn === 2) {
         aiTimer = setTimeout(aiMove, 1000);
       }
     }
 
-    function getAllAvailableMoves() {
+    function getAllAvailableMoves(hMap = hEdges, vMap = vEdges) {
       const moves = [];
       for (let r = 0; r <= rows; r++) {
         for (let c = 0; c < cols; c++) {
-          if (!hEdges[`${r},${c}`]) moves.push({ type: 'h', r, c });
+          if (!hMap[`${r},${c}`]) moves.push({ type: 'h', r, c });
         }
       }
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c <= cols; c++) {
-          if (!vEdges[`${r},${c}`]) moves.push({ type: 'v', r, c });
+          if (!vMap[`${r},${c}`]) moves.push({ type: 'v', r, c });
         }
       }
       return moves;
     }
 
-    function countBoxesCompletedByMove(m, hMap, vMap) {
+    function applyMoveToMaps(m, playerId, hMap, vMap) {
       const th = { ...hMap };
       const tv = { ...vMap };
-      if (m.type === 'h') th[`${m.r},${m.c}`] = 2;
-      else tv[`${m.r},${m.c}`] = 2;
+      if (m.type === 'h') th[`${m.r},${m.c}`] = playerId;
+      else tv[`${m.r},${m.c}`] = playerId;
 
       let completed = 0;
       if (m.type === 'h') {
@@ -1042,18 +1392,62 @@
       return { completed, th, tv };
     }
 
-    function countThreeSidedBoxes(hMap, vMap) {
-      let threes = 0;
+    function countBoxesWithSides(sideTarget, hMap, vMap) {
+      let total = 0;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          if (boxSides(r, c, hMap, vMap) === 3) threes++;
+          if (boxSides(r, c, hMap, vMap) === sideTarget) total++;
         }
       }
-      return threes;
+      return total;
+    }
+
+    function opponentImmediateCaptureCount(hMap, vMap) {
+      const oppMoves = getAllAvailableMoves(hMap, vMap);
+      let maxOppGain = 0;
+      for (const om of oppMoves) {
+        const res = applyMoveToMaps(om, 1, hMap, vMap);
+        if (res.completed > maxOppGain) {
+          maxOppGain = res.completed;
+        }
+      }
+      return maxOppGain;
+    }
+
+    function evaluateUltraHardMove(m) {
+      const { completed, th, tv } = applyMoveToMaps(m, 2, hEdges, vEdges);
+
+      if (completed > 0) {
+        const oppRiskAfterCapture = opponentImmediateCaptureCount(th, tv);
+        return 2500 + completed * 220 - oppRiskAfterCapture * 140 - countBoxesWithSides(3, th, tv) * 25;
+      }
+
+      const oppGain = opponentImmediateCaptureCount(th, tv);
+      const threesNow = countBoxesWithSides(3, th, tv);
+      const prevThrees = countBoxesWithSides(3, hEdges, vEdges);
+      const twosCreated = countBoxesWithSides(2, th, tv) - countBoxesWithSides(2, hEdges, vEdges);
+
+      let score = 0;
+      if (oppGain > 0) {
+        score -= oppGain * 650;
+      } else {
+        score += 450;
+      }
+
+      if (threesNow > prevThrees) {
+        score -= (threesNow - prevThrees) * 400;
+      }
+
+      score -= twosCreated * 28;
+
+      const centerDist = Math.hypot(m.r - rows / 2, m.c - cols / 2);
+      score -= centerDist * 2.5;
+
+      return score;
     }
 
     function aiMove() {
-      if (mode !== 'ai' || gameEnded || turn !== 2) return;
+      if (mode !== 'ai' || gameEnded || isPaused || waitingForSecondPlayer || turn !== 2) return;
       const moves = getAllAvailableMoves();
       if (!moves.length) return;
 
@@ -1061,11 +1455,11 @@
 
       if (aiLevel === 'easy') {
         chosen = moves[Math.floor(Math.random() * moves.length)];
-      } else {
+      } else if (aiLevel === 'medium') {
         let bestCapture = null;
         let maxCaps = 0;
         for (const m of moves) {
-          const { completed } = countBoxesCompletedByMove(m, hEdges, vEdges);
+          const { completed } = applyMoveToMaps(m, 2, hEdges, vEdges);
           if (completed > maxCaps) {
             maxCaps = completed;
             bestCapture = m;
@@ -1074,36 +1468,21 @@
         if (bestCapture) {
           chosen = bestCapture;
         } else {
-          const currentThrees = countThreeSidedBoxes(hEdges, vEdges);
-          const safeMoves = [];
-          for (const m of moves) {
-            const { th, tv } = countBoxesCompletedByMove(m, hEdges, vEdges);
-            const nextThrees = countThreeSidedBoxes(th, tv);
-            if (nextThrees <= currentThrees) {
-              safeMoves.push(m);
-            }
-          }
-
-          if (safeMoves.length > 0) {
-            if (aiLevel === 'hard') {
-              const centerR = rows / 2;
-              const centerC = cols / 2;
-              safeMoves.sort((a, b) => {
-                const da = Math.hypot(a.r - centerR, a.c - centerC);
-                const db = Math.hypot(b.r - centerR, b.c - centerC);
-                return da - db;
-              });
-              chosen = safeMoves[0];
-            } else {
-              chosen = safeMoves[Math.floor(Math.random() * safeMoves.length)];
-            }
-          } else {
-            moves.sort((a, b) => {
-              const sa = countBoxesCompletedByMove(a, hEdges, vEdges);
-              const sb = countBoxesCompletedByMove(b, hEdges, vEdges);
-              return countThreeSidedBoxes(sa.th, sa.tv) - countThreeSidedBoxes(sb.th, sb.tv);
-            });
-            chosen = moves[0];
+          const prevThrees = countBoxesWithSides(3, hEdges, vEdges);
+          const safe = moves.filter(m => {
+            const { th, tv } = applyMoveToMaps(m, 2, hEdges, vEdges);
+            return countBoxesWithSides(3, th, tv) <= prevThrees;
+          });
+          const pool = safe.length ? safe : moves;
+          chosen = pool[Math.floor(Math.random() * pool.length)];
+        }
+      } else {
+        let bestScore = -Infinity;
+        for (const m of moves) {
+          const s = evaluateUltraHardMove(m);
+          if (s > bestScore) {
+            bestScore = s;
+            chosen = m;
           }
         }
       }
@@ -1125,20 +1504,21 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, logicalW, logicalH);
 
-      // Claimed boxes with player's name
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const owner = boxes[`${r},${c}`];
-          if (owner) {
+          const ownerId = boxes[`${r},${c}`];
+          if (ownerId) {
+            const pal = getPlayerPalette(ownerId);
+            const ownerObj = getPlayerById(ownerId);
             const x = pad + c * cell + 5;
             const y = pad + r * cell + 5;
             const sz = cell - 10;
-            ctx.fillStyle = owner === 1 ? PURPLE_FILL : YELLOW_FILL;
+            ctx.fillStyle = pal.fill;
             ctx.fillRect(x, y, sz, sz);
 
-            const displayName = owner === 1 ? p1Name : p2Name;
+            const displayName = ownerObj ? ownerObj.name : `P${ownerId}`;
             const shortName = displayName.length > 7 ? displayName.slice(0, 6) + '…' : displayName;
-            ctx.fillStyle = isDay ? (owner === 1 ? '#581c87' : '#713f12') : (owner === 1 ? '#f3e8ff' : '#fef9c3');
+            ctx.fillStyle = isDay ? pal.darkText : pal.lightText;
             ctx.font = `800 ${Math.max(11, Math.min(14, Math.floor(sz * 0.28)))}px 'Hind Siliguri', Arial, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -1157,37 +1537,34 @@
         return -Math.sin(progress * Math.PI) * 5 * (1 - progress * 0.5);
       };
 
-      // Horizontal lines
       for (let r = 0; r <= rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const owner = hEdges[`${r},${c}`];
-          const hopY = owner ? getStepOffset('h', r, c) : 0;
+          const ownerId = hEdges[`${r},${c}`];
+          const hopY = ownerId ? getStepOffset('h', r, c) : 0;
           ctx.beginPath();
           ctx.moveTo(pad + c * cell, pad + r * cell + hopY);
           ctx.lineTo(pad + (c + 1) * cell, pad + r * cell + hopY);
           ctx.lineCap = 'round';
-          ctx.strokeStyle = owner ? (owner === 1 ? PURPLE : YELLOW) : emptyStroke;
-          ctx.lineWidth = owner ? (hopY !== 0 ? 8 : 6.5) : 3.5;
+          ctx.strokeStyle = ownerId ? getPlayerPalette(ownerId).stroke : emptyStroke;
+          ctx.lineWidth = ownerId ? (hopY !== 0 ? 8 : 6.5) : 3.5;
           ctx.stroke();
         }
       }
 
-      // Vertical lines
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c <= cols; c++) {
-          const owner = vEdges[`${r},${c}`];
-          const hopX = owner ? getStepOffset('v', r, c) : 0;
+          const ownerId = vEdges[`${r},${c}`];
+          const hopX = ownerId ? getStepOffset('v', r, c) : 0;
           ctx.beginPath();
           ctx.moveTo(pad + c * cell + hopX, pad + r * cell);
           ctx.lineTo(pad + c * cell + hopX, pad + (r + 1) * cell);
           ctx.lineCap = 'round';
-          ctx.strokeStyle = owner ? (owner === 1 ? PURPLE : YELLOW) : emptyStroke;
-          ctx.lineWidth = owner ? (hopX !== 0 ? 8 : 6.5) : 3.5;
+          ctx.strokeStyle = ownerId ? getPlayerPalette(ownerId).stroke : emptyStroke;
+          ctx.lineWidth = ownerId ? (hopX !== 0 ? 8 : 6.5) : 3.5;
           ctx.stroke();
         }
       }
 
-      // Dots
       for (let r = 0; r <= rows; r++) {
         for (let c = 0; c <= cols; c++) {
           ctx.beginPath();
@@ -1206,7 +1583,7 @@
     }
 
     canvas.addEventListener('click', (e) => {
-      if (gameEnded) return;
+      if (gameEnded || isPaused || waitingForSecondPlayer) return;
       if (mode === 'ai' && turn !== 1) return;
       if (mode === 'online' && turn !== myRole) return;
 
@@ -1243,16 +1620,26 @@
     });
 
     function updateHeader() {
-      document.getElementById('p1Title').textContent = p1Name;
-      document.getElementById('p2Title').textContent = p2Name;
-      document.getElementById('p1Score').textContent = scores[1] || 0;
-      document.getElementById('p2Score').textContent = scores[2] || 0;
+      const grid = document.getElementById('scoresGrid');
+      grid.innerHTML = players.map(p => {
+        const pal = getPlayerPalette(p.id);
+        const active = !gameEnded && !waitingForSecondPlayer && turn === p.id;
+        return `
+          <div class="card p-card" style="border-color:${active ? pal.stroke : 'transparent'};">
+            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+            <div class="p-score" style="color:${pal.stroke};">${p.score || 0}</div>
+          </div>
+        `;
+      }).join('');
+
       document.getElementById('dimInfo').textContent = `${rows} × ${cols} বক্স`;
-      document.getElementById('p1Box').classList.toggle('active', !gameEnded && turn === 1);
-      document.getElementById('p2Box').classList.toggle('active', !gameEnded && turn === 2);
 
       const badge = document.getElementById('turnBadge');
+      const activePlayer = getPlayerById(turn);
       if (gameEnded) badge.textContent = 'খেলা শেষ';
+      else if (waitingForSecondPlayer) badge.textContent = '২য় প্লেয়ারের অপেক্ষায়...';
+      else if (isPaused) badge.textContent = 'খেলা Pause করা আছে';
+      else if (mode === 'local') badge.textContent = `${activePlayer ? activePlayer.name : 'প্লেয়ার'}-এর চাল`;
       else if ((mode === 'ai' && turn === 1) || (mode === 'online' && turn === myRole)) badge.textContent = 'আপনার চাল';
       else badge.textContent = mode === 'ai' ? 'কম্পিউটার চাল দিচ্ছে...' : 'প্রতিপক্ষের চাল';
     }
